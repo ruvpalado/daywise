@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import {
   useEffect,
   useRef,
@@ -276,6 +278,10 @@ function Workspace() {
             )}
           </div>
 
+          <div className="cloud-link-banner">
+            <span>Ready for a connected workspace?</span>
+            <Link href="/account">Google sign-in &amp; cloud tasks →</Link>
+          </div>
           <div className="local-banner">
             <Icon name="shield" size={17} />
             <span>
@@ -638,7 +644,11 @@ function Workspace() {
                   size={32}
                 />
               </span>
-              <span className="planned-tag">PLANNED · NOT CONNECTED</span>
+              <span className="planned-tag">
+                {view === "Meetings"
+                  ? "PLANNED · NOT CONNECTED"
+                  : "GOOGLE SETUP AVAILABLE"}
+              </span>
               <h2>
                 {view === "Inbox"
                   ? "Important messages. Clear next steps."
@@ -648,11 +658,21 @@ function Workspace() {
               </h2>
               <p>
                 {view === "Inbox"
-                  ? "Gmail and Outlook urgency checks, response drafts, and email-to-task suggestions are planned. Daywise cannot read or send your email yet."
+                  ? "Read-only Gmail access is available in the connected workspace after setup and consent. Outlook, AI urgency analysis, replies, and email-to-task extraction remain planned."
                   : view === "Calendar"
-                    ? "Connected calendar views, conflict detection, and scheduling suggestions are planned. Daywise cannot read or change your events yet."
+                    ? "Read-only Google primary-calendar events and limited conflict checks are available after setup and consent. Calendar changes and Microsoft calendar access remain planned."
                     : "Zoom, Webex, Teams, and Google Meet support is planned. Recording, transcription, and summaries are not available yet and will require platform permissions and participant consent."}
               </p>
+              {view !== "Meetings" && (
+                <Link
+                  className="local-cloud-link"
+                  href={
+                    view === "Inbox" ? "/account/inbox" : "/account/calendar"
+                  }
+                >
+                  Open connected Google workspace →
+                </Link>
+              )}
               <div className="safety-inline">
                 <Icon name="shield" size={18} />
                 {view === "Meetings"
@@ -663,7 +683,7 @@ function Workspace() {
                 className="button secondary"
                 onClick={() => changeView("Integrations")}
               >
-                See planned connections <Icon name="arrow" size={16} />
+                View connections <Icon name="arrow" size={16} />
               </button>
             </section>
           )}
@@ -719,8 +739,9 @@ function Integrations() {
       <div className="section-intro">
         <h2>A connected future. An honest start.</h2>
         <p>
-          These integrations are not implemented yet. No accounts are connected
-          and no data is being accessed.
+          Google setup is now available in the connected workspace. Credentials
+          and your consent are required. Microsoft and meeting integrations
+          remain planned.
         </p>
       </div>
       <div className="integrations-grid">
@@ -770,12 +791,20 @@ function Integrations() {
               <span className="provider-mark" style={{ color: provider.color }}>
                 {provider.mark}
               </span>
-              <span className="integration-status">Not connected</span>
+              <span className="integration-status">
+                {provider.name === "Gmail" ? "Setup available" : "Planned"}
+              </span>
             </div>
             <h3>{provider.name}</h3>
             <p>{provider.description}</p>
             <span className="coming-soon">
-              Planned integration <Icon name="clock" size={14} />
+              {provider.name === "Gmail" ? (
+                <Link href="/account">Set up Google connection →</Link>
+              ) : (
+                <>
+                  Planned integration <Icon name="clock" size={14} />
+                </>
+              )}
             </span>
           </article>
         ))}

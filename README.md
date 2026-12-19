@@ -2,7 +2,7 @@
 
 Your personal AI assistant for email, tasks, calendars, and meetings.
 
-> **Status:** Early prototype. Manual browser-local task management is implemented. AI, account connections, authentication, cloud storage, and all other integrations remain planned.
+> **Status:** Early prototype with a browser-local task dashboard plus a configuration-gated Google/account workspace. Google sign-in, cloud tasks, and read-only Gmail/Calendar views require database setup, OAuth credentials, and user consent. AI and meeting integrations remain planned. See [Google setup](GOOGLE_SETUP.md).
 
 ## Planned Features
 
@@ -72,7 +72,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. No API keys or environment variables are required.
+Open http://localhost:3000. The local task dashboard requires no credentials. The connected workspace at `/account` stays disabled until its required environment variables and database schema are configured; see [Google setup](GOOGLE_SETUP.md).
 
 ### Available now
 
@@ -80,9 +80,9 @@ Open http://localhost:3000. No API keys or environment variables are required.
 - Create, edit, complete, reopen, and delete tasks with priority and optional due date.
 - Search tasks, filter by completion, and review overdue and due-today counts.
 - Export tasks as JSON for a manual backup (import is not implemented).
-- Clearly labeled, inactive email, calendar, meeting, and integration views.
+- Google setup links and read-only connected views gated behind configured sign-in and explicit consent. Microsoft and meeting integrations remain planned.
 
-Tasks use the `daywise.tasks.v1` localStorage key, scoped to the current browser profile and website origin. Refreshing retains tasks, but another device, browser, preview URL, or production URL does not share them. Clearing browser data deletes them. There is no cloud backup, authentication, AI processing, email access, automatic task extraction, notification delivery, or recording. Do not store sensitive information on shared devices. The prototype loads fonts from Google Fonts; no task data is sent there.
+Tasks use the `daywise.tasks.v1` localStorage key, scoped to the current browser profile and website origin. Refreshing retains tasks, but another device, browser, preview URL, or production URL does not share them. Clearing browser data deletes them. This local dashboard has no cloud backup or authentication. The separate `/account` workspace supports authenticated cloud tasks and bounded Google views only after configuration and consent. Neither workspace implements AI processing, automatic task extraction, notification delivery, or recording. Do not store sensitive information on shared devices. The prototype loads fonts from Google Fonts; no task data is sent there.
 
 Malformed or inaccessible storage pauses editing rather than silently replacing existing data. Cross-tab changes also pause editing until reload to reduce accidental overwrites; this is not a transactional or collaborative store.
 
@@ -97,4 +97,4 @@ npm run build
 
 ### Architecture and next steps
 
-The Next.js App Router serves a client-side workspace; task validation, sorting, and date handling live separately in `lib/tasks.ts`. The application does not yet provide multi-user security or a backend. Before connecting personal accounts, introduce authentication, a database with enforced user ownership, server-side credential storage, OAuth permission and revocation handling, and background synchronization. Provider integrations need separate implementation and testing. Replace browser-only storage with server-side persistence before claiming cross-device or team support.
+The Next.js App Router serves the local dashboard plus a server-backed account workspace. Better Auth manages owner-restricted Google login, database sessions, encrypted OAuth tokens, and incremental read-only consent. Cloud task queries are scoped to the signed-in user. Gmail and Calendar are read on demand, without storing email content or calendar events. Other providers and automation remain planned. See [GOOGLE_SETUP.md](GOOGLE_SETUP.md) for exact setup, boundaries, schema migrations, and verification limitations.
